@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Наша история любви | 09.09.2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0a0a12;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Playfair Display', 'Georgia', serif;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Абстрактный геометрический фон */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(255,100,130,0.03) 0px, rgba(255,100,130,0.03) 2px, transparent 2px, transparent 8px),
+                repeating-linear-gradient(135deg, rgba(255,180,150,0.02) 0px, rgba(255,180,150,0.02) 1px, transparent 1px, transparent 12px);
+            pointer-events: none;
+        }
+
+        /* Большое размытое пятно */
+        .blur-bg {
+            position: fixed;
+            width: 80vmax;
+            height: 80vmax;
+            background: radial-gradient(circle, rgba(255,120,140,0.15), transparent 70%);
+            top: -20%;
+            right: -30%;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+        }
+
+        .blur-bg-2 {
+            position: fixed;
+            width: 70vmax;
+            height: 70vmax;
+            background: radial-gradient(circle, rgba(200,100,150,0.12), transparent 70%);
+            bottom: -20%;
+            left: -30%;
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+        }
+
+        /* Главный контейнер — горизонтальная раскладка */
+        .wedding-wrapper {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(15, 12, 20, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            padding: 28px;
+            border: 1px solid rgba(255, 200, 200, 0.2);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+
+        @media (min-width: 768px) {
+            .wedding-grid {
+                display: flex;
+                gap: 28px;
+                align-items: stretch;
+            }
+            .photo-area {
+                flex: 1.2;
+            }
+            .info-area {
+                flex: 0.9;
+            }
+        }
+
+        .photo-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 36px;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .photo-frame {
+            border-radius: 28px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #c9a07e, #a06b4f);
+            padding: 5px;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 24px;
+            background: #1a111a;
+        }
+
+        .photo-counter {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .photo-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 8px;
+            background: rgba(255,200,200,0.4);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .photo-dot.active {
+            background: #e8a87c;
+            width: 28px;
+        }
+
+        .info-area {
+            background: rgba(0,0,0,0.35);
+            border-radius: 36px;
+            padding: 24px 20px;
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .wedding-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .wedding-date {
+            font-size: 0.85rem;
+            letter-spacing: 6px;
+            color: #e8a87c;
+            margin-bottom: 12px;
+        }
+
+        .wedding-title {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #fff0ea;
+            letter-spacing: 2px;
+            border-top: 1px solid rgba(232,168,124,0.4);
+            border-bottom: 1px solid rgba(232,168,124,0.4);
+            display: inline-block;
+            padding: 8px 0;
+        }
+
+        /* Титры — отдельный блок с красивым оформлением */
+        .lyrics-panel {
+            background: rgba(0,0,0,0.5);
+            border-radius: 28px;
+            padding: 20px 16px;
+            margin: 20px 0;
+            border-left: 3px solid #e8a87c;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .current-lyric {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            color: #ffe8e0;
+            text-align: center;
+            transition: 0.4s;
+            font-style: italic;
+        }
+
+        /* Контроллер титров (ручная настройка) */
+        .lyric-control {
+            margin-top: 16px;
+        }
+
+        .lyric-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .lyric-btn {
+            background: rgba(232,168,124,0.2);
+            border: 1px solid rgba(232,168,124,0.5);
+            padding: 6px 12px;
+            border-radius: 40px;
+            color: #f0cfb5;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .lyric-btn:hover {
+            background: rgba(232,168,124,0.5);
+            color: white;
+        }
+
+        .timing-hint {
+            font-size: 10px;
+            color: #a08672;
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .music-player {
+            background: rgba(0,0,0,0.5);
+            border-radius: 60px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border: 1px solid rgba(232,168,124,0.4);
+            margin-top: 20px;
+        }
+
+        .track-name {
+            font-size: 0.8rem;
+            color: #e8c8ae;
+        }
+
+        .play-pause {
+            background: #e8a87c;
+            border: none;
+            padding: 8px 22px;
+            border-radius: 40px;
+            color: #1a111a;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .play-pause:active {
+            transform: scale(0.94);
+        }
+
+        .start-btn {
+            background: transparent;
+            border: 2px solid #e8a87c;
+            width: 100%;
+            padding: 14px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            border-radius: 60px;
+            color: #e8a87c;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        .start-btn:active {
+            transform: scale(0.97);
+            background: rgba(232,168,124,0.2);
+        }
+
+        .wedding-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #a08672;
+        }
+
+        .hidden-content {
+            display: none;
+        }
+
+        .hidden-content.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-img {
+            animation: fadeSlide 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+<div class="blur-bg"></div>
+<div class="blur-bg-2"></div>
+
+<div class="wedding-wrapper">
+    <button class="start-btn" id="startButton">💒 ТЫКАЙ ПАЛЬЧИКОМ 💒</button>
+
+    <div id="hiddenContent" class="hidden-content">
+        <div class="wedding-grid">
+            <!-- Левая часть: фото -->
+            <div class="photo-area">
+                <div class="photo-frame">
+                    <div id="photoContainer"></div>
+                </div>
+                <div class="photo-counter" id="photoCounter"></div>
+            </div>
+
+            <!-- Правая часть: информация, титры, плеер -->
+            <div class="info-area">
+                <div class="wedding-header">
+                    <div class="wedding-date">09 · 09 · 2025</div>
+                    <div class="wedding-title">НАША ИСТОРИЯ ЛЮБВИ</div>
+                </div>
+
+                <!-- Титры -->
+                <div class="lyrics-panel">
+                    <div class="current-lyric" id="lyricDisplay">✨ Нажмите на строку с титром, чтобы переключить ✨</div>
+                </div>
+
+                <!-- Панель управления титрами (полностью ручная синхронизация) -->
+                <div class="lyric-control">
+                    <div class="lyric-buttons" id="lyricButtons">
+                        <!-- Кнопки будут созданы скриптом -->
+                    </div>
+                    <div class="timing-hint">
+                        💡 На каждую фразочку тыкай пальчиком
+                    </div>
+                </div>
+
+                <div class="music-player">
+                    <div class="track-name">Kamazz — Надену платье белое на тебя</div>
+                    <button class="play-pause" id="playPauseBtn">▶️ Слушать</button>
+                </div>
+                <div class="wedding-footer">💑 любовь на всю жизнь 💑</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== ФОТО ==========
+        const PHOTOS_LIST = [
+            "978fe5ba-ab85-4aaf-8cec-63e49815cd29.jpg"
+        ];
+        
+        // ПЕСНЯ
+        const YOUR_MP3_URL = "Kamazz_-_Odenu_plate_beloe_na_tebya_76522656.mp3";
+        
+        // ========== ТИТРЫ (полный список, которыми можно управлять вручную) ==========
+        const LYRICS_LIST = [
+            "💍 Надену платье белое на тебя 💍",
+            "✨ Ты — мой свет в этом огромном мире ✨",
+            "🌸 С тобой каждый день как праздник 🌸",
+            "💒 Я помню тот день, когда ты сказала «ДА» 💒",
+            "💖 Ты — лучшее, что случалось в моей жизни 💖",
+            "🌟 Обещаю быть рядом всегда и во всём 🌟",
+            "💑 Эта свадьба — только начало нашей истории 💑",
+            "🎵 Люблю тебя сильнее, чем вчера 🎵",
+            "🥂 За наше счастье и долгие годы! 🥂",
+            "💗 Ты — моя вселенная, мой дом 💗"
+        ];
+        
+        let currentPhotoIndex = 0;
+        const photoContainer = document.getElementById('photoContainer');
+        const counterContainer = document.getElementById('photoCounter');
+        const lyricDisplay = document.getElementById('lyricDisplay');
+        const lyricButtonsDiv = document.getElementById('lyricButtons');
+        
+        // Рисуем точки для фото
+        function createDots() {
+            counterContainer.innerHTML = '';
+            PHOTOS_LIST.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.classList.add('photo-dot');
+                if (index === currentPhotoIndex) dot.classList.add('active');
+                dot.addEventListener('click', () => showPhotoByIndex(index));
+                counterContainer.appendChild(dot);
+            });
+        }
+        
+        function updateActiveDot(index) {
+            const dots = document.querySelectorAll('.photo-dot');
+            dots.forEach((dot, i) => {
+                if (i === index) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+        
+        function showPhotoByIndex(index) {
+            if (index < 0 || index >= PHOTOS_LIST.length) return;
+            const imgUrl = PHOTOS_LIST[index];
+            const img = new Image();
+            img.style.width = '100%';
+            img.style.height = 'auto';
+            img.style.borderRadius = '24px';
+            img.style.display = 'block';
+            img.classList.add('fade-img');
+            
+            img.onload = () => {
+                photoContainer.innerHTML = '';
+                photoContainer.appendChild(img);
+            };
+            img.onerror = () => {
+                photoContainer.innerHTML = `<div style="background:#2a1a2a; border-radius:24px; padding:60px; text-align:center; color:#e8a87c;">💍 Наше свадебное фото 💍</div>`;
+            };
+            img.src = imgUrl;
+            currentPhotoIndex = index;
+            updateActiveDot(currentPhotoIndex);
+        }
+        
+        // СОЗДАНИЕ КНОПОК ДЛЯ ТИТРОВ (ручное переключение)
+        function createLyricButtons() {
+            LYRICS_LIST.forEach((lyric, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'lyric-btn';
+                btn.innerText = lyric.length > 35 ? lyric.slice(0, 32) + '…' : lyric;
+                btn.title = lyric;
+                btn.addEventListener('click', () => {
+                    lyricDisplay.innerText = lyric;
+                    // маленькая анимация
+                    lyricDisplay.style.opacity = '0';
+                    setTimeout(() => {
+                        lyricDisplay.style.opacity = '1';
+                    }, 100);
+                });
+                lyricButtonsDiv.appendChild(btn);
+            });
+        }
+        
+        // АУДИО
+        let audio = new Audio();
+        let isPlayingMusic = false;
+        
+        function initMusic(url) {
+            audio.src = url;
+            audio.preload = "auto";
+            audio.loop = true;
+            audio.load();
+        }
+        
+        function startMusic() {
+            audio.play().then(() => {
+                isPlayingMusic = true;
+                playBtn.innerHTML = "⏸️ Пауза";
+            }).catch(e => console.log("авто-музыка:", e));
+        }
+        
+        function togglePlayMusic() {
+            if (isPlayingMusic) {
+                audio.pause();
+                playBtn.innerHTML = "▶️ Слушать";
+                isPlayingMusic = false;
+            } else {
+                audio.play().catch(e => {});
+                playBtn.innerHTML = "⏸️ Пауза";
+                isPlayingMusic = true;
+            }
+        }
+        
+        initMusic(YOUR_MP3_URL);
+        const playBtn = document.getElementById('playPauseBtn');
+        playBtn.addEventListener('click', togglePlayMusic);
+        
+        audio.addEventListener('play', () => {
+            isPlayingMusic = true;
+            playBtn.innerHTML = "⏸️ Пауза";
+        });
+        audio.addEventListener('pause', () => {
+            isPlayingMusic = false;
+            playBtn.innerHTML = "▶️ Слушать";
+        });
+        
+        // ЗАПУСК
+        const startBtn = document.getElementById('startButton');
+        const hiddenContent = document.getElementById('hiddenContent');
+        
+        startBtn.addEventListener('click', () => {
+            if (!hiddenContent.classList.contains('active')) {
+                hiddenContent.classList.add('active');
+                startBtn.style.opacity = '0.6';
+                startBtn.disabled = true;
+                startBtn.innerText = '✨ Надену платье белое на тебя ✨';
+                
+                createDots();
+                showPhotoByIndex(0);
+                startMusic();
+                createLyricButtons();
+                
+                // первый титр
+                lyricDisplay.innerText = LYRICS_LIST[0];
+            }
+        });
+        
+        console.log("💒 ПОЛНОСТЬЮ НОВЫЙ СВАДЕБНЫЙ САЙТ");
+        console.log("📌 Титры переключаются ВРУЧНУЮ по кнопкам — под песню");
+    })();
+</script>
+</body>
+</html>
